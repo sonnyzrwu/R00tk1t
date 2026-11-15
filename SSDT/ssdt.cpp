@@ -10,29 +10,6 @@
 
 */
 
-/*
-PVOID GetSSDTAddress(PVOID KeAddSystemServiceAddr) {
-
-PVOID AddressToRead = NULL;
-PVOID NewAddress = NULL;
-PBYTE Instruction = (PBYTE)KeAddSystemServiceAddr + 0xbd;
-
-// Get Offset Address 
-DWORD OffsetAddress = *(PDWORD)(Instruction + 3);
-
-// Calculate RIP 
-UINT_PTR rip = (UINT_PTR)Instruction + 7;
-
-// Add Offset Address to RIP 
-AddressToRead = (PVOID)(rip + (INT32)OffsetAddress);
-
-// Get Absolute Address 
-AddressToRead = (PVOID)((PBYTE)AddressToRead - 0x20);
-
-NewAddress = GetAddress(AddressToRead);
-
-return NewAddress;
-}
 
 
 /*

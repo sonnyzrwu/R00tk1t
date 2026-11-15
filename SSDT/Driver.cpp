@@ -26,12 +26,46 @@ NTSTATUS DriverEntry(
 	DriverObject->DriverUnload = DriverUnload;
 	PVOID KeAddSystemServiceTableAddress = GetKeAddSystemServiceTableAddress();
 
-	SERVICE_DESCRIPTOR_TABLE* ServiceDescriptorTable = (SERVICE_DESCRIPTOR_TABLE*) GetSSDT( KeAddSystemServiceTableAddress);
-	DbgPrint("KeServiceDescriptorTable Address %p \r\n", ServiceDescriptorTable);
-	DbgPrint("KeServiceDescriptorTable ServiceTable  %p \r\n", ServiceDescriptorTable->nt);
-	DbgPrint("KeServiceDescriptorTable Count         %p \r\n", ServiceDescriptorTable->win32k);
-	DbgPrint("KeServiceDescriptorTable Limit         %016x \r\n", ServiceDescriptorTable->sst3);
-	DbgPrint("KeServiceDescriptorTable ArgumentTable %p \r\n", ServiceDescriptorTable->sst4);
+	SYSTEM_SERVICE_TABLE * SystemServiceTable = (SYSTEM_SERVICE_TABLE *) GetSSDT( KeAddSystemServiceTableAddress);
+	DbgPrint("KeServiceDescriptorTable ServiceTable  %p \r\n", SystemServiceTable->KiServiceTable);
+	DbgPrint("KeServiceDescriptorTable Count         %p \r\n", SystemServiceTable->CounterBaseTable);
+	DbgPrint("KeServiceDescriptorTable Limit         %llu \r\n", SystemServiceTable->nSystemCalls);
+	DbgPrint("KeServiceDescriptorTable ArgumentTable %p \r\n", SystemServiceTable->KiArgumentTable);
+	
+
+	
+	// Get address of NtCreateFile
+	UNICODE_STRING targetRoutine;
+	RtlInitUnicodeString(&targetRoutine, L"NtCreateFile");
+	PVOID addressTargetRoutine = MmGetSystemRoutineAddress(&targetRoutine);
+	DbgPrint("NtCreateFileAddress: %p\n", addressTargetRoutine);
+
+
+
+
+	// Walk SSDT
+	PULONG table = (PULONG) (*SystemServiceTable).KiServiceTable;
+
+	ULONG_PTR base = (ULONG_PTR)table;
+
+	ULONG targetIndex;
+	LONG targetOffset;
+
+	for (ULONG i = 0; i < (ULONG) SystemServiceTable->nSystemCalls; i++) {
+		ULONG entry = table[i];
+		LONG offset = ((LONG)entry >> 4);
+		ULONG_PTR address = base + offset;
+
+		DbgPrint("SSDT[%lu]: Address: %p\n", i, (PVOID) address);
+
+		if (address == (ULONG_PTR)addressTargetRoutine) {
+			targetIndex = i; // Save the target index
+			targetOffset = offset;
+			DbgPrint("We found the index of NtCreateFile: %lu", targetIndex);
+			break;
+		}
+	}
+
 	/*
 	0: kd> g
 	KeServiceDescriptorTable ServiceTable  FFFFF803E54DADC0 
@@ -43,10 +77,10 @@ NTSTATUS DriverEntry(
 	0: kd> dq nt!KeServiceDescriptorTable L4
 	fffff803`e66018c0  fffff803`e54dadc0 00000000`00000000
 	fffff803`e66018d0  00000000`000001e9 fffff803`e54db568
-	
 	*/
 	disableWP_CR0();
 
+	// Now we can actually hook... Preparing to bluescreen :(
 
 
 

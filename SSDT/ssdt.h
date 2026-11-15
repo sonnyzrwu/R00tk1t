@@ -2,7 +2,7 @@
 #include <ntddk.h>
 #include <wdf.h>
 #include <intrin.h>
-/*
+/* ed nt!Kd_DEFAULT_Mask 0xFFFFFFFF
 0: kd> u nt!KiSystemServiceRepeat
 nt!KiSystemServiceRepeat:
 fffff802`72820384 4c8d1535059f00  lea     r10,[nt!KeServiceDescriptorTable (fffff802`732108c0)]
@@ -36,14 +36,14 @@ extern "C" void disableWP_CR0();
 extern "C" void enableWP_CR0();
 
 struct SYSTEM_SERVICE_TABLE {
-    PULONGLONG KiServiceTable; // SSDT
-    PULONGLONG CounterBaseTable;
+    PVOID KiServiceTable; // SSDT, some array of function pointers
+    PVOID CounterBaseTable;
     ULONGLONG  nSystemCalls;
-    PULONGLONG KiArgumentTable; // Argument Table
+    PVOID KiArgumentTable; // Argument Table
 };
 
 struct SERVICE_DESCRIPTOR_TABLE {
-    SYSTEM_SERVICE_TABLE* nt; //effectively a pointer to Service Dispatch Table (SSDT) itself
+    SYSTEM_SERVICE_TABLE* nt; 
     SYSTEM_SERVICE_TABLE* win32k;
     SYSTEM_SERVICE_TABLE* sst3; //pointer to a memory address that contains how many routines are defined in the table
     SYSTEM_SERVICE_TABLE* sst4;
