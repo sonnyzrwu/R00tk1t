@@ -1,0 +1,30 @@
+Whilst attempting to create shellcode, we had a get-cpp.h and get-cpp.cpp, coupled with shellcode.cpp.
+The actual instructions didn't have get-cpp.* separated, it all had its code in the get-cpp.h. I had some trouble compiling and linking after some
+"unreferenced object" errors, I knew it was possible to construct shellcode this manner however I eventually scraped my idea and simply followed the tutorial.
+
+Note: Most of this is indeed from reading Red Team's notes, and some other textbooks: 
+```
+https://www.ired.team/offensive-security/code-injection-process-injection/writing-and-compiling-shellcode-in-c#peb-lookup.h
+```
+
+We were able to verify that the shellcode was successfully compiled when we used CFF Explorer to carve the bytes out, paste them into x64dbg.exe, modifying the RIP pointer to point at the appropriate instruction, that a Message Box pops up.
+
+The steps are as follows:
+1. In CFF Explorer, find the raw address of the .text section (the physical address, not the virtual address).
+  This address tells you where exactly it is stored on disk. Coupled with the Virtual size (I think it was 0x7E7) you can highlight the exact hex and copy it.
+2. In x64dbg, open notepad.exe. In the dump below, paste your payload (whilst ignoring size), and modify your RIP to point at where the payload is pasted.
+3. Set your breakpoint during the 'call' instruction in the stack alignment procedure
+```
+AlignRSP PROC
+	push rsi ; Preserve RSI since we're stomping on it
+	mov rsi, rsp ; Save the value of RSP so it can be restored
+	and rsp, 0FFFFFFFFFFFFFFF0h ; Align RSP to 16 bytes
+	sub rsp, 020h ; Allocate homing space for ExecutePayload
+	call main ; Call the entry point of the payload <----------------------------Set breakpoint here!
+	mov rsp, rsi ; Restore the original value of RSP
+	pop rsi ; Restore RSI
+	ret ; Return to caller
+AlignRSP ENDP
+```
+4. Watch your Message Box appear.
+   
