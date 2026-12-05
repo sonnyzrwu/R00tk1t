@@ -6,6 +6,33 @@ Note: Most of this is indeed from reading Red Team's notes, and some other textb
 ```
 https://www.ired.team/offensive-security/code-injection-process-injection/writing-and-compiling-shellcode-in-c#peb-lookup.h
 ```
+Let's track what we did.
+We first cut and pasted all the contents into shellcode.cpp, and scraped the idea of "#include 'get-peb.h'".
+We can now compile utilizing the follow instructions:
+1. Make sure you're using the right architecture. Yes, that means you.
+```
+cl.exe /c /FA /GS- shellcode.cpp
+```
+/c - Compile without linking
+
+/FA - Generate an assembly listing
+
+/GS - Disable security cookie
+
+This should produce shellcode.asm.
+
+
+2.
+Getting rid of XDATA and PDATA (we don't need exception handling here :P), fixing gs:96 into gs:[96], and removing LIBC and OLDNAMES and utilizing AlignRSP in .TEXT section, we can now finally run this command:
+```
+ml64.exe "shellcode.asm" /link /entry:AlignRSP
+```
+
+Congrats! Now you can verify your successfully created shellcode by pasting the .text section in a x64dbg session with Notepad.exe running. Follow the steps below on how to verify the functionality of your shellcode - you should see a Message Box appear.
+
+
+
+
 
 We were able to verify that the shellcode was successfully compiled when we used CFF Explorer to carve the bytes out, paste them into x64dbg.exe, modifying the RIP pointer to point at the appropriate instruction, that a Message Box pops up.
 
