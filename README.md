@@ -1,4 +1,4 @@
-Good day to you and welcome to my little corner of the internet... I kind of like it here, I get to express my ideas and curiosity to make myself into a better cyber security professional. I investigate certain variants of infectious agents and their stealth techniques, and attempt to recreate them here. Some of these aren't inherently malicious so I can't say that any of these are actual rootkits, however, their stealth techniques are present. Happy learning...
+Good day to you and welcome to my little corner of the internet... I kind of like it here, I get to express my ideas and curiosity to make myself into a better cyber security professional. I investigate certain variants of infectious agents and their stealth techniques, and attempt to recreate them here. Some of these aren't inherently malicious so I can't say that any of these are actual rootkits, however, their stealth techniques are present. For every folder you see, is a set of programs written in C++ designed to transform those ideas into reality... Happy learning
 
 
 
