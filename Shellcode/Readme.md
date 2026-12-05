@@ -1,3 +1,5 @@
+In this project, we investigate the creation of shellcode. By definition, shellcode should be entirely self sufficient to the point where you can inject into any benign process and the shellcode will run. No dependencies. 
+
 Whilst attempting to create shellcode, we had a get-cpp.h and get-cpp.cpp, coupled with shellcode.cpp.
 The actual instructions didn't have get-cpp.* separated, it all had its code in the get-cpp.h. I had some trouble compiling and linking after some
 "unreferenced object" errors, I knew it was possible to construct shellcode this manner however I eventually scraped my idea and simply followed the tutorial.
@@ -54,4 +56,8 @@ AlignRSP PROC
 AlignRSP ENDP
 ```
 4. Watch your Message Box appear.
+
+Future ideas:
+Implement Elliptic Curve Cryptography using P-256 and manually obfuscate the living daylights out of your shellcode to evade antivirus.
+Actually create a live payload that enables a back door.
    
