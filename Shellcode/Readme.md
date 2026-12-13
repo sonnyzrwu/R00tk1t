@@ -1,3 +1,4 @@
+```
 ================================================== UPDATE 13-12-2026 ==================================================
 We discover some design features that are problematic for this project.
 The original intent is to create Keylogger shellcode to be injected into a legitimate process via conventional process
@@ -10,6 +11,8 @@ To further continue this project, we need to find a way to initialize a global A
 access, without utilizing a global variable that will be stashed into .DATA section. 
 
 =======================================================================================================================
+```
+
 In this project, we investigate the creation of shellcode. By definition, shellcode should be entirely self sufficient to the point where you can inject into any benign process and the shellcode will run. No dependencies. 
 
 Whilst attempting to create shellcode, we had a get-cpp.h and get-cpp.cpp, coupled with shellcode.cpp.
