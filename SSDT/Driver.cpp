@@ -10,6 +10,19 @@ VOID DriverUnload (
 }
 
 
+NTSTATUS(NTAPI * originalNtQuerySystemInformation ) (SYSTEM_INFORMATION_CLASS SystemInformationClass, PVOID SystemInformation, ULONG SystemInformationLength, PULONG ReturnLength) = nullptr;
+
+NTSTATUS NtQuerySystemInformationHook(
+	            SYSTEM_INFORMATION_CLASS SystemInformationClass,
+	       PVOID                    SystemInformation,
+	           ULONG                    SystemInformationLength,
+	PULONG                   ReturnLength
+) {
+	DbgPrint("We have called the hook function! Mawhaha \n");
+
+	return originalNtQuerySystemInformation(SystemInformationClass, SystemInformation, SystemInformationLength, ReturnLength);
+}
+
 
  
 extern "C" void disableWP_CR0();
@@ -34,11 +47,13 @@ NTSTATUS DriverEntry(
 	
 
 	
-	// Get address of NtCreateFile
+	// Get address of NtCreateFile or NtQuerySystemInformation
 	UNICODE_STRING targetRoutine;
-	RtlInitUnicodeString(&targetRoutine, L"NtCreateFile");
+	//RtlInitUnicodeString(&targetRoutine, L"NtCreateFile");
+	RtlInitUnicodeString(&targetRoutine, L"NtQuerySystemInformation");
 	PVOID addressTargetRoutine = MmGetSystemRoutineAddress(&targetRoutine);
-	DbgPrint("NtCreateFileAddress: %p\n", addressTargetRoutine);
+	originalNtQuerySystemInformation = (NTSTATUS (NTAPI *) (SYSTEM_INFORMATION_CLASS, PVOID, ULONG, PULONG) ) addressTargetRoutine;
+	DbgPrint("NtQuerySystemInformation: %p\n", addressTargetRoutine);
 
 
 
@@ -48,20 +63,20 @@ NTSTATUS DriverEntry(
 
 	ULONG_PTR base = (ULONG_PTR)table;
 
-	ULONG targetIndex;
+	ULONG  * targetIndex = nullptr;
 	LONG targetOffset;
 
 	for (ULONG i = 0; i < (ULONG) SystemServiceTable->nSystemCalls; i++) {
 		ULONG entry = table[i];
-		LONG offset = ((LONG)entry >> 4);
-		ULONG_PTR address = base + offset;
+		LONG offset = ((LONG)entry >> 4); // LONG entry =  (LONG) (offset << 4)
+		ULONG_PTR address = base + offset; /// offset = ((ULONG_PTR) address) - base
 
 		DbgPrint("SSDT[%lu]: Address: %p\n", i, (PVOID) address);
 
 		if (address == (ULONG_PTR)addressTargetRoutine) {
-			targetIndex = i; // Save the target index
+			*targetIndex = i; // Save the target index
 			targetOffset = offset;
-			DbgPrint("We found the index of NtCreateFile: %lu", targetIndex);
+			DbgPrint("We found the index of NtQuerySystemInformation: %lu", *targetIndex);
 			break;
 		}
 	}
@@ -81,6 +96,25 @@ NTSTATUS DriverEntry(
 	disableWP_CR0();
 
 	// Now we can actually hook... Preparing to bluescreen :(
+
+	ULONG_PTR NtQuerySystemInformationHookAddress = (ULONG_PTR)NtQuerySystemInformationHook;
+
+	ULONG_PTR offsetHook = NtQuerySystemInformationHookAddress - base; // obtain offset
+
+	LONG entry = (LONG)(offsetHook << 4);
+	DbgPrint("Before installing the hook :P\n");
+
+
+	table[*targetIndex] = entry; // Installed the hook
+	DbgPrint("Installed the hook\n");
+
+	/*
+	ULONG_PTR offset = address - base;
+	LONG entry = (LONG)(offset << 4);
+	*/
+
+
+
 
 
 

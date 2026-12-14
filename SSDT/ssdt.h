@@ -2,6 +2,29 @@
 #include <ntddk.h>
 #include <wdf.h>
 #include <intrin.h>
+
+
+
+typedef enum _SYSTEM_INFORMATION_CLASS
+{
+    SystemBasicInformation,
+    SystemCodeIntegrityInformation,
+    SystemExceptionInformation,
+    SystemInterruptInformation,
+    SystemKernelVaShadowInformation,
+    SystemLeapSecondInformation,
+    SystemLookasideInformation,
+    SystemPerformanceInformation,
+    SystemPolicyInformation,
+    SystemProcessInformation, // We care
+    SystemBasicProcessInformation, // We care
+    SystemProcessorPerformanceInformation,
+    SystemQueryPerformanceCounterInformation,
+    SystemRegistryQuotaInformation,
+    SystemSpeculationControlInformation,
+    SystemTimeOfDayInformation
+
+} SYSTEM_INFORMATION_CLASS;
 /* ed nt!Kd_DEFAULT_Mask 0xFFFFFFFF
 0: kd> u nt!KiSystemServiceRepeat
 nt!KiSystemServiceRepeat:
