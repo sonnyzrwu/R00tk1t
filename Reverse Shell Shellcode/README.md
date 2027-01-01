@@ -14,7 +14,7 @@ When encountering this error, simply Ctrl+H and replace all instances of "OFFSET
 But this is also an indicator you f-ed up and have strings living in rdata. Everything needs to live on the stack, yes that means you.
 ```
 
-Currently this is a simple message box. Will eventually replace this with actual malicious stuff, DO NOT TOUCH.
+Mission is a success. We have a successful reverse TCP connection. Now, try to process inject and obfuscate :P
 
 
 
