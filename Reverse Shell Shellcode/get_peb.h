@@ -8,6 +8,19 @@ int custom_wcscmp(const wchar_t* s1, const wchar_t* s2) {
 	return *(const unsigned short*)s1 - *(const unsigned short*)s2;
 }
 
+void* custom_memset(void* dest, int value, size_t count) {
+	unsigned char* ptr = (unsigned char*)dest;
+	unsigned char byte_val = (unsigned char)value;
+
+	while (count > 0) {
+		*ptr = byte_val;
+		ptr++;
+		count--;
+	}
+
+	return dest;
+}
+
 
 PPEB GetPEB() {
 	PPEB peb = NULL;

@@ -1,4 +1,5 @@
 #pragma once
+#include <winsock2.h>
 #include <Windows.h>
 #include <wchar.h>
 #include <stdio.h>
@@ -8,8 +9,6 @@
 #ifndef TO_LOWERCASE
 #define TO_LOWERCASE(out, c1) (out = (c1 <='Z' && c1>= 'A') ? c1 = ((c1 - 'A') + 'a') : c1)
 #endif // TO_LOWERCASE
-
-
 
 typedef struct _UNICODE_STRING {
 	USHORT Length;
